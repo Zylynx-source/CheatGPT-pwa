@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CheatGPT</title>
+<meta name="theme-color" content="#6d4aff" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-512.png" />
+<link rel="apple-touch-icon" href="icon-512.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CheatGPT" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+:root{--bg:#1a1426;--user:#6d4aff;--bot:#2f2450;--text:#f3efff;--muted:#b9aede;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding-top:var(--sat);padding-bottom:var(--sab);overscroll-behavior:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid #33264f;position:sticky;top:0;background:var(--bg);z-index:2}
+.bar h1{font-size:17px;margin:0}
+.bar-actions{display:flex;gap:8px}
+button{font:inherit;border:0;border-radius:10px;padding:8px 12px;background:#3a2c5c;color:var(--text);font-weight:600}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5}
+#settings{background:var(--user)}
+.chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg{max-width:85%;padding:10px 12px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--user);border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start;background:var(--bot);border-bottom-left-radius:4px}
+.msg.error{align-self:center;background:#4a2136;color:#ffc9d8;font-size:14px;text-align:center}
+.thinking{padding:6px 14px 0;text-align:center}
+.thinking[hidden]{display:none}
+.thinking svg{width:100%;max-width:180px;height:auto;display:block;margin:0 auto}
+.thinking-label{margin:6px 0 0;color:var(--muted);font-size:14px}
+.composer{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #33264f;background:var(--bg)}
+textarea{flex:1;resize:none;min-height:44px;max-height:140px;padding:11px 12px;border-radius:12px;border:1px solid #443563;background:#1f1733;color:var(--text);font:inherit}
+textarea:focus{outline:2px solid var(--user);outline-offset:1px;border-color:transparent}
+#send{background:var(--user);padding:0 18px}
+.stoat-bob{animation:bob 2.6s ease-in-out infinite;transform-box:view-box;transform-origin:110px 154px}
+.stoat-head{animation:tilt 2.6s ease-in-out infinite;transform-box:view-box;transform-origin:110px 98px}
+.stoat-tail{animation:tail 1.9s ease-in-out infinite;transform-box:view-box;transform-origin:146px 124px}
+.stoat-paw{animation:paw 1.5s ease-in-out infinite;transform-box:view-box;transform-origin:143px 123px}
+.stoat-eyes{animation:blink 4.4s infinite;transform-box:view-box;transform-origin:110px 72px}
+.stoat-dot{animation:dot 1.2s ease-in-out infinite;transform-box:view-box}
+.stoat-dot.d2{animation-delay:.18s}
+.stoat-dot.d3{animation-delay:.36s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes tail{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+@keyframes paw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}93%,96%{transform:scaleY(.12)}}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.stoat-bob,.stoat-head,.stoat-tail,.stoat-paw,.stoat-eyes,.stoat-dot{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>CheatGPT</h1>
+  <div class="bar-actions">
+    <button id="settings" type="button">Set server</button>
+    <button id="clear" type="button">Clear</button>
+  </div>
+</header>
+
+<main id="chat" class="chat" aria-live="polite"></main>
+
+<div id="thinking" class="thinking" hidden>
+  <svg viewBox="0 0 220 180" aria-hidden="true">
+    <rect x="0" y="0" width="220" height="180" rx="28" fill="#2b2140" />
+    <ellipse cx="110" cy="154" rx="48" ry="9" fill="#3b2d57" />
+    <g class="stoat-bob">
+      <g class="stoat-tail">
+        <path d="M146 124 C180 132 190 106 171 95" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" />
+        <circle cx="170" cy="94" r="7" fill="#2b2140" />
+      </g>
+      <ellipse cx="110" cy="116" rx="43" ry="39" fill="#fff" />
+      <g class="stoat-head">
+        <circle cx="83" cy="49" r="11" fill="#fff" />
+        <circle cx="137" cy="49" r="11" fill="#fff" />
+        <circle cx="83" cy="49" r="5" fill="#2b2140" />
+        <circle cx="137" cy="49" r="5" fill="#2b2140" />
+        <circle cx="110" cy="76" r="35" fill="#fff" />
+        <g class="stoat-eyes">
+          <ellipse cx="94" cy="72" rx="9" ry="11" fill="#fff" stroke="#2b2140" stroke-width="3" />
+          <ellipse cx="126" cy="72" rx="9" ry="11" fill="#fff" stroke="#2b2140" stroke-width="3" />
+          <circle cx="96" cy="69" r="3.2" fill="#2b2140" />
+          <circle cx="128" cy="69" r="3.2" fill="#2b2140" />
+        </g>
+        <ellipse cx="110" cy="84" rx="4.5" ry="3" fill="#2b2140" />
+        <path d="M104 91 Q110 96 116 91" fill="none" stroke="#2b2140" stroke-width="2.6" stroke-linecap="round" />
+      </g>
+      <g class="stoat-paw">
+        <path d="M143 123 L127 99" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" />
+        <circle cx="126" cy="97" r="10" fill="#fff" />
+      </g>
+      <ellipse cx="86" cy="143" rx="14" ry="8" fill="#fff" />
+      <ellipse cx="134" cy="143" rx="14" ry="8" fill="#fff" />
+    </g>
+    <circle class="stoat-dot d1" cx="172" cy="48" r="5" fill="#ffd166" />
+    <circle class="stoat-dot d2" cx="184" cy="34" r="7" fill="#ffd166" />
+    <circle class="stoat-dot d3" cx="200" cy="21" r="9" fill="#ffd166" />
+  </svg>
+  <p class="thinking-label">Thinking…</p>
+</div>
+
+<form id="composer" class="composer">
+  <textarea id="input" rows="1" placeholder="Ask something…" enterkeyhint="send"></textarea>
+  <button id="send" type="submit">Send</button>
+</form>
+
+<script>
+(function () {
+  var SERVER_KEY = "cheatgpt.server";
+  var HISTORY_KEY = "cheatgpt.history";
+  var TIMEOUT_MS = 90000;
+
+  var chat = document.getElementById("chat");
+  var form = document.getElementById("composer");
+  var input = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var thinking = document.getElementById("thinking");
+  var settingsBtn = document.getElementById("settings");
+  var clearBtn = document.getElementById("clear");
+
+  var messages = loadHistory();
+  var busy = false;
+
+  function getServer() {
+    return (localStorage.getItem(SERVER_KEY) || "").trim();
+  }
+
+  function loadHistory() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      return Array.isArray(arr) ? arr.filter(function (m) { return m && typeof m.content === "string"; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-40))); } catch (e) {}
+  }
+
+  function render() {
+    chat.innerHTML = "";
+    messages.forEach(function (m) {
+      var d = document.createElement("div");
+      d.className = "msg " + m.role;
+      d.textContent = m.content;
+      chat.appendChild(d);
+    });
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function autosize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+    sendBtn.disabled = busy || !input.value.trim();
+  }
+
+  function setBusy(v) {
+    busy = v;
+    thinking.hidden = !v;
+    input.disabled = v;
+    sendBtn.disabled = v || !input.value.trim();
+  }
+
+  function send() {
+    var text = input.value.trim();
+    if (!text || busy) return;
+
+    var server = getServer();
+    if (!server) {
+      messages.push({ role: "error", content: "No server set yet. Tap Set server and paste your backend address." });
+      render();
+      askServer();
+      return;
+    }
+
+    messages.push({ role: "user", content: text });
+    input.value = "";
+    autosize();
+    render();
+    saveHistory();
+    setBusy(true);
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+
+    fetch(server, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text }),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var reply = data && typeof data.reply === "string" ? data.reply.trim() : "";
+        messages.push({ role: "assistant", content: reply || "(empty reply)" });
+      })
+      .catch(function (err) {
+        messages.push({
+          role: "error",
+          content: err && err.name === "AbortError"
+            ? "Timed out waiting for the model."
+            : "Couldn't reach the server. Check the address is right and starts with https://"
+        });
+      })
+      .then(function () {
+        clearTimeout(timer);
+        setBusy(false);
+        saveHistory();
+        render();
+      });
+  }
+
+  function askServer() {
+    var current = getServer();
+    var v = window.prompt("Paste your backend address (ends with /chat):", current);
+    if (v === null) return;
+    v = v.trim();
+    if (v && v.indexOf("http://") !== 0 && v.indexOf("https://") !== 0) {
+      alert("The address must start with https://");
+      return;
+    }
+    localStorage.setItem(SERVER_KEY, v);
+    alert(v ? "Server saved." : "Server cleared.");
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); send(); });
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  settingsBtn.addEventListener("click", askServer);
+  clearBtn.addEventListener("click", function () {
+    if (!confirm("Clear the whole chat?")) return;
+    messages = []; saveHistory(); render();
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+
+  render();
+  autosize();
+})();
+</script>
+</body>
+</html>
+
