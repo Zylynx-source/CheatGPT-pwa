@@ -186,11 +186,10 @@ textarea:focus{outline:2px solid var(--user);outline-offset:1px;border-color:tra
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
 
-    fetch('https://cheatgpt-backend.onrender.com/chat', {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text }),
-      signal: controller.signal
+    const res = await fetch('https://cheatgpt-backend.onrender.com/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message })
     })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
