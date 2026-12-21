@@ -1,0 +1,16 @@
+
+
+{
+  "name": "CheatGPT",
+  "short_name": "CheatGPT",
+  "description": "Chat with a self-hosted open model.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1a1426",
+  "theme_color": "#6d4aff",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
