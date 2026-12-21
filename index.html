@@ -186,7 +186,7 @@ textarea:focus{outline:2px solid var(--user);outline-offset:1px;border-color:tra
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
 
-    const res = await fetch('https://cheatgpt-backend.onrender.com/chat', {
+    const res = await fetch(server, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message })
